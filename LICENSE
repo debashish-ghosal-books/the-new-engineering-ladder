@@ -1,0 +1,12 @@
+The New Engineering Ladder: What Every Software Engineer Owns When AI Writes the Code, from Junior to Principal
+Companion repository files
+
+Copyright © 2026 Debashish Ghosal. All rights reserved.
+
+You can copy and adapt the templates, checklists, and code samples in this repository for use in your own organization. Don't republish or sell them.
+
+These files are general guidance on software engineering practice. They aren't legal, security, privacy, or compliance advice. You should check any decisions you make in those areas with the appropriate people in your organization. The code samples, configuration files, and CI workflows are examples to adapt, so test them in your own environment before you rely on them. The author makes no warranty as to the outcome of the practices described in these files and accepts no liability for any loss or damage arising out of their use.
+
+Teams, systems, and numbers in the examples are invented and don't describe any real company or person.
+
+Product and company names in these files, including the AI tools and models in the examples, are for identification only and may be trademarks of their owners. Their use doesn't imply endorsement.

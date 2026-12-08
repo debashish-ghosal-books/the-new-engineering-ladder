@@ -49,3 +49,7 @@ Debashish Ghosal is an engineering executive and technical author with more than
 - [Leading Through the Cuts](https://www.amazon.com/dp/B0HV3CL76F): *A Technology Leader's Guide to Layoffs, Reorgs, and Shifting Priorities*
 
 All the books and their companion repositories: [github.com/debashish-ghosal-books](https://github.com/debashish-ghosal-books)
+
+## License and Copyright
+
+Copyright © 2026 Debashish Ghosal. All rights reserved. You can copy and adapt the templates, checklists, and code samples in this repository for use in your own organization. Don't republish or sell them. The full terms are in [LICENSE](LICENSE).

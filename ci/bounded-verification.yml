@@ -1,0 +1,86 @@
+# From The New Engineering Ladder, Appendix A.11.
+# .github/workflows/bounded-verification.yml
+name: Bounded Verification Pipeline
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fast-gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Reads the pnpm version from package.json's packageManager field.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Security & Diff Guardrails
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: bash scripts/security-diff-check.sh "origin/${BASE_REF}"
+
+      - name: Typecheck, Lint & Dependency Rules
+        shell: bash
+        run: |
+          pnpm -r exec tsc --noEmit
+          pnpm exec eslint .
+          pnpm exec depcruise packages --ignore-known | tee depcruise.log
+          # On a TypeScript version it doesn't support, it cruises 0 modules and passes (A.6).
+          if grep -q '(0 modules' depcruise.log; then
+            echo "::error::dependency-cruiser checked 0 modules."
+            exit 1
+          fi
+
+  affected-tests:
+    needs: fast-gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE_REF: ${{ github.base_ref }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Reads the pnpm version from package.json's packageManager field.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      # "...[ref]" selects packages changed since the base branch plus every
+      # package that depends on them; untouched packages are skipped. The test
+      # scripts live in package.json files, which CODEOWNERS covers (Chapter 6).
+      - name: Unit & invariant tests (affected packages)
+        run: pnpm --filter "...[origin/${BASE_REF}]" run test:unit
+
+      - name: Integration tests (affected packages)
+        run: pnpm --filter "...[origin/${BASE_REF}]" run test:int

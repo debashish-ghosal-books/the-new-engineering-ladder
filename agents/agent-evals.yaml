@@ -1,0 +1,16 @@
+# From The New Engineering Ladder, Appendix A.15.
+# agent-evals.yaml (illustrative format)
+runs_per_task: 5
+tasks:
+  - id: "ORD-1412"
+    spec: "evals/ORD-1412/TASK_SPEC.md"
+    base_commit: "3f9c2e1"               # first parent of the merge commit
+    hidden_tests: "evals/ORD-1412/tests/"
+configs:
+  - name: "current"
+    harness_version: "1.42.0"            # pinned, never auto-updated
+    routing_policy: "routing/current.yaml"
+  - name: "candidate"
+    harness_version: "1.42.0"
+    routing_policy: "routing/candidate-builder-model.yaml"
+report: [first_try_gate_pass_rate, review_rounds, cost_usd, latency_seconds]

@@ -1,0 +1,67 @@
+# From The New Engineering Ladder, Appendix A.10.
+# .github/workflows/pr-guardrails.yml
+# Prerequisites: create the 'high-blast-radius' and 'approved-large-refactor'
+# labels once, list who may approve large refactors in
+# .github/large-refactor-approvers.txt (one login per line), and pair this
+# file with CODEOWNERS plus branch protection.
+name: Deterministic PR Guardrails
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: write
+
+jobs:
+  diff-and-risk-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Enforce PR size (hard ceiling of 600 added lines)
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          EVENT_ACTION: ${{ github.event.action }}
+          EVENT_LABEL: ${{ github.event.label.name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Only the run the label itself starts can waive the limit. A push or
+          # any other label change re-runs the size check.
+          if [ "$EVENT_ACTION" = "labeled" ] && [ "$EVENT_LABEL" = "approved-large-refactor" ]; then
+            LABELER=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/events" \
+              --jq '.[] | select(.event == "labeled" and .label.name == "approved-large-refactor") | .actor.login' | tail -n 1)
+            # Read the approver list from the base branch, never from this PR.
+            if [ -n "$LABELER" ] && git show "origin/${BASE_REF}:.github/large-refactor-approvers.txt" | grep -qxF "$LABELER"; then
+              echo "Size limit waived: label applied by $LABELER."
+              exit 0
+            fi
+            echo "::error::'approved-large-refactor' was applied by '$LABELER', who is not in .github/large-refactor-approvers.txt."
+            exit 1
+          fi
+          ADDITIONS=$(git diff --numstat "origin/${BASE_REF}...HEAD" | awk '{sum+=$1} END {print sum+0}')
+          echo "Total lines added: $ADDITIONS"
+          if [ "$ADDITIONS" -gt 600 ]; then
+            echo "::error::PR adds $ADDITIONS lines (limit: 600). Split it, or have a Staff engineer add the 'approved-large-refactor' label."
+            exit 1
+          fi
+
+      - name: Label high-blast-radius changes
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          CHANGED_FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD")
+          if echo "$CHANGED_FILES" | grep -E '^(migrations/|packages/auth-v2/|packages/api-schema/|packages/billing/)'; then
+            echo "::warning::High-blast-radius files changed. CODEOWNERS requires Staff or Security approval."
+            # On PRs from forks the token is read-only, so labeling is skipped.
+            gh pr edit "$PR_NUMBER" --add-label "high-blast-radius" \
+              || echo "::warning::Could not add the label (fork PR or missing label)."
+          fi

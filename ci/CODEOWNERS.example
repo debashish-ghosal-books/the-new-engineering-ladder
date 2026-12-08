@@ -1,0 +1,23 @@
+# From The New Engineering Ladder, Appendix A.6.
+# .github/CODEOWNERS
+/migrations/                    @your-org/staff-reviewers
+/packages/auth-v2/              @your-org/security-reviewers
+/packages/api-schema/           @your-org/staff-reviewers
+/packages/billing/              @your-org/staff-reviewers
+# The rails themselves, so an agent can't loosen a gate to get green
+/.github/                       @your-org/staff-reviewers
+/scripts/security-diff-check.sh @your-org/security-reviewers
+/.dependency-cruiser*           @your-org/staff-reviewers
+/eslint-suppressions.json       @your-org/staff-reviewers
+/eslint.config.js               @your-org/staff-reviewers
+/tests/architecture/            @your-org/staff-reviewers
+/stryker.config.json            @your-org/staff-reviewers
+/vitest.config.*                @your-org/staff-reviewers
+**/tsconfig*.json               @your-org/staff-reviewers
+**/package.json                 @your-org/staff-reviewers
+AGENTS.md                       @your-org/staff-reviewers
+CLAUDE.md                       @your-org/staff-reviewers
+.cursor/                        @your-org/staff-reviewers
+.claude/                        @your-org/staff-reviewers
+.mcp.json                       @your-org/staff-reviewers
+.vscode/mcp.json                @your-org/staff-reviewers

@@ -1,0 +1,44 @@
+# From The New Engineering Ladder, Appendix A.4.
+# ai-gateway-routing.yaml (illustrative policy format)
+version: "2.0"
+default_tier: "builder"   # requests with no task_type land here
+
+# Limits belong to the tier, so a session that escalates into a tier
+# gets that tier's limits, whichever rule sent it there.
+tiers:
+  scout:
+    model: "provider-a/small-model"       # a model swap edits this one line
+    enable_prefix_caching: true
+    max_context_tokens: 32000
+    max_loop_iterations: 4
+  builder:
+    model: "provider-a/balanced-model"
+    enable_prefix_caching: true
+    max_uncached_context_tokens: 100000
+    max_cost_per_session_usd: 2.50
+    escalation:
+      to_tier: "architect"
+      after_failed_attempts: 2
+  architect:
+    model: "provider-b/reasoning-model"
+    enable_prefix_caching: true
+    require_approval_above_usd: 10.00
+    circuit_breaker:
+      abort_on_identical_error_count: 3
+
+# The harness or CI job sets task_type once per session or subagent.
+routing_rules:
+  - name: "bulk-repo-scan-and-lint"
+    match:
+      task_type: ["repo_search", "file_summary", "log_summary", "lint_fix", "commit_message"]
+    target_tier: "scout"
+
+  - name: "standard-feature-execution"
+    match:
+      task_type: ["code_edit", "test_generation", "pr_diff_audit"]
+    target_tier: "builder"
+
+  - name: "deep-reasoning"
+    match:
+      task_type: ["architecture_rfc", "concurrency_debug", "root_cause_analysis", "security_audit"]
+    target_tier: "architect"

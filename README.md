@@ -4,7 +4,7 @@
 
 <img src="https://raw.githubusercontent.com/debashish-ghosal-books/.github/main/profile/covers/the-new-engineering-ladder.jpg" alt="Cover of The New Engineering Ladder" width="200" align="right">
 
-Companion repository for the book by Debashish Ghosal. This repository is for the files a reader can put to work: templates, checklists, scripts, and configurations. The book's text isn't here.
+Companion repository for the book by Debashish Ghosal. This repository is for the files a reader can put to work: templates, policies, CI gates, tests, and checklists, copied from the book's master appendix. The chapters aren't here.
 
 ## About the Book
 
@@ -17,6 +17,20 @@ The New Engineering Ladder sets out what each engineer owns once an agent writes
 - Amazon: [amazon.com/dp/B0HTVQW8DC](https://www.amazon.com/dp/B0HTVQW8DC)
 
 <br clear="right">
+
+## What's in This Repository
+
+| Folder | What it holds | From the book |
+|---|---|---|
+| [`templates/`](templates/) | The Explain-Before-Merge block, the task spec, and the Delete-Before-Generate RFC | A.1, A.2, A.5 |
+| [`agents/`](agents/) | A starter AGENTS file, the model routing policy, limits for remediation loops, and the agent eval set | A.3, A.4, A.13, A.15 |
+| [`ci/`](ci/) | Dependency boundaries, the ESLint `fetch` ban, CODEOWNERS, the secret scanner, and the size, verification, and mutation workflows | A.6, A.9 to A.12 |
+| [`tests/`](tests/) | The tenant isolation fitness test and the property-based invariant test | A.7, A.8 |
+| [`checklists/`](checklists/) | The diff audit, production readiness, Test Theater, threat model, and rollback readiness checklists | A.14 |
+
+The four document templates (A.1, A.2, A.3, and A.5) are generic, with placeholders in brackets; the chapters show the same templates filled in for their examples. Some short blocks stay only in their chapters, such as Chapter 6's `pipelines/AGENTS.md` override, Chapter 10's two triage workflows, and the Scenario snippets. Every workflow here passes actionlint.
+
+A.6, A.7, A.8, A.9, and A.12 have also run against a test repository; A.7 ran with a stub model registry, and A.9 passed on both the BSD grep that ships with macOS and GNU grep on Ubuntu. A.4, A.13, and A.15 are illustrative policy formats to map onto your own tools. Change the package names, paths, and thresholds to fit your codebase, and test each gate on a branch that should fail before you rely on it. Pin each third-party action to a full commit SHA with the version in a comment, as the pnpm steps do (Chapter 10).
 
 ## About the Author
 

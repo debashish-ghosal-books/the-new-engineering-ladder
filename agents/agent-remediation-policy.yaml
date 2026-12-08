@@ -1,0 +1,30 @@
+# From The New Engineering Ladder, Appendix A.13.
+# agent-remediation-policy.yaml (illustrative policy format)
+remediation_agent:
+  runtime:
+    wall_clock_timeout_minutes: 20
+    cpu: "2"
+    memory: "4Gi"
+    max_concurrent_runs: 3                  # per repository; the rest queue
+  workspace:
+    checkout: fresh-clone-per-run           # cloned by the harness
+    push_to: "agent/remediation-<run-id>"   # never main or a release branch
+    pushed_by: harness                      # after the agent exits, with its own token
+    branch_ttl_hours: 24
+  network:
+    default_egress: deny
+    dns: internal-resolver-allowlist-only
+    allow:
+      - npm-mirror.internal                 # package registry
+      - ai-gateway.internal                 # the model gateway from Chapter 7
+  credentials:
+    repo_token: none                        # the harness clones and pushes
+    model_access: per-run-gateway-key       # budget-capped, revoked when the run ends
+    secrets: none                           # beyond the gateway key above
+  retries:
+    max_automated_attempts: 2
+    when_exhausted: open-ticket-for-code-owner
+    reject_edits: [test timeouts, .skip/.only, retry counts]  # open a ticket instead
+  kill_switch:
+    stop_when_same_error_hash_repeats: 2
+    global_flag: platform.agent_remediation.enabled

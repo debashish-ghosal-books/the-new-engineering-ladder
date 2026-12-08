@@ -1,0 +1,57 @@
+# From The New Engineering Ladder, Appendix A.12.
+# .github/workflows/mutation-gate.yml
+name: Mutation Gate (billing and auth)
+
+on:
+  pull_request:
+    paths:
+      - 'packages/billing/**'
+      - 'packages/auth-v2/**'
+      - 'stryker.config.json'
+      - 'vitest.config.*'
+      - '.github/workflows/mutation-gate.yml'
+  # Runs on main write the cache that new pull requests start from.
+  push:
+    branches: [main]
+    paths:
+      - 'packages/billing/**'
+      - 'packages/auth-v2/**'
+      - 'stryker.config.json'
+      - 'vitest.config.*'
+      - '.github/workflows/mutation-gate.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # Reads the pnpm version from package.json's packageManager field.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      # Incremental mode reuses earlier results for unchanged mutants, so keep
+      # its results file between runs. A pull request can restore caches from
+      # its own runs and from main, never from another pull request.
+      - name: Restore Stryker incremental results
+        uses: actions/cache@v6
+        with:
+          path: reports/stryker-incremental.json
+          key: stryker-${{ github.base_ref || github.ref_name }}-${{ github.sha }}
+          restore-keys: stryker-${{ github.base_ref || github.ref_name }}-
+
+      - name: Run mutation tests (fails below the break threshold)
+        run: pnpm exec stryker run

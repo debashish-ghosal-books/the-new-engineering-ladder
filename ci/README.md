@@ -26,7 +26,7 @@ The file is [`CODEOWNERS.example`](CODEOWNERS.example). Save it as `.github/CODE
 
 ## A.9 Starter Secret and Risky-Pattern Scanner (AppSec)
 
-Test the script on your CI runner with a branch that contains fake keys. Chapter 10, section 4, lists what it misses, and a match means the key is already on GitHub and must be revoked.
+Test the script on your CI runner with a branch that deliberately has fake keys. Chapter 10, section 4, lists what it misses, and a match means the key is already on GitHub and must be revoked.
 
 The script is [`security-diff-check.sh`](security-diff-check.sh).
 
@@ -34,20 +34,20 @@ The script is [`security-diff-check.sh`](security-diff-check.sh).
 
 The workflow is [`pr-guardrails.yml`](pr-guardrails.yml).
 
-Exclude lockfiles and snapshots from the count with pathspecs on the `--numstat` line. The size step honors `approved-large-refactor` only when a login in `.github/large-refactor-approvers.txt` on the base branch applied it, and any later push or label change re-runs the check (Chapter 6).
+Exclude lockfiles and snapshots from the count with pathspecs on the `--numstat` line. The size step honors `approved-large-refactor` only when a login in `.github/large-refactor-approvers.txt` on the base branch applied it, and any later push or label change automatically re-runs the check (Chapter 6).
 
 ## A.11 Bounded CI Verification Workflow (Platform and SRE)
 
 The workflow is [`bounded-verification.yml`](bounded-verification.yml).
 
-Files outside any package, such as the lockfile or a root `tsconfig`, select no packages, so a dependency bump can pass with little tested. Also run the full suite on pushes to `main`, nightly, and on pull requests that touch root files (Chapter 11).
+Files outside any package, such as the lockfile or a root `tsconfig`, don't select any package, so a dependency bump can pass while barely being tested. Also run the full suite nightly and on pushes to `main`, plus on pull requests that touch root files (Chapter 11).
 
 ## A.12 Mutation Gate for High-Risk Code (SDETs)
 
-The Stryker configuration (`stryker.config.json`) scopes mutation testing to billing and authorization code. It needs `@stryker-mutator/vitest-runner` installed. Schedule a weekly `stryker run --force` as well, because incremental mode misses dependency bumps (Chapter 9):
+The Stryker configuration (`stryker.config.json`) scopes mutation testing strictly to billing and authorization code. It needs `@stryker-mutator/vitest-runner` installed. Schedule a weekly `stryker run --force` as well, because incremental mode doesn't see dependency bumps (Chapter 9):
 
 The configuration is [`stryker.config.json`](stryker.config.json).
 
 The workflow is [`mutation-gate.yml`](mutation-gate.yml).
 
-Because of its `paths` filter, this workflow can't be a required check as written: a pull request it skips leaves the check pending and blocks the merge. To require it, run on every pull request, list changed paths with `git diff --name-only` in a first job, gate the mutation job with `if:` on its output, and require both jobs (Chapter 9).
+Because of its `paths` filter, this workflow can't be a required check as written. A pull request it skips leaves the check pending indefinitely, which blocks the merge. To require it, run the workflow on every pull request and list changed paths with `git diff --name-only` in a first job. Then gate the mutation job with `if:` on its output and require both jobs (Chapter 9).

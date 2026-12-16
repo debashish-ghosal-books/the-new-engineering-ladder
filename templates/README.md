@@ -16,12 +16,12 @@ The block is [`explain-before-merge.md`](explain-before-merge.md). To make it th
 
 ## A.2 TASK_SPEC.md Template (Senior Engineers)
 
-Write the spec before you hand the work to an agent or a teammate, so the scope, the invariants, and the checks that define "done" are written down.
+Write the spec before you hand the work to an agent or a teammate, so the scope and the invariants are written down, along with the checks that define "done."
 
 The template is [`TASK_SPEC.md`](TASK_SPEC.md).
 
 ## A.5 Delete-Before-Generate RFC Template (Principal Engineers)
 
-Require this RFC for anything that adds a deployable service, data store, queue, or on-call rotation. Add a CI step that fails the pull request unless the RFC it names is in `rfcs/` on the main branch with `Status: Approved`, and add an `rfcs/` line to CODEOWNERS that names the approvers (Chapter 8).
+Require this RFC for anything that adds a deployable service, data store, queue, or on-call rotation. Add a CI step that fails the pull request unless the RFC it references is in `rfcs/` on the main branch with `Status: Approved`, and add an `rfcs/` line to CODEOWNERS that lists the approvers (Chapter 8).
 
 The template is [`DELETE_BEFORE_GENERATE_RFC.md`](DELETE_BEFORE_GENERATE_RFC.md).

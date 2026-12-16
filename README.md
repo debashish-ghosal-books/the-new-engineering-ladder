@@ -30,9 +30,9 @@ The New Engineering Ladder sets out what each engineer owns once an agent writes
 | [`tests/`](tests/) | The tenant isolation fitness test and the property-based invariant test | A.7, A.8 |
 | [`checklists/`](checklists/) | The diff audit, production readiness, Test Theater, threat model, and rollback readiness checklists | A.14 |
 
-The four document templates (A.1, A.2, A.3, and A.5) are generic, with placeholders in brackets; the chapters show the same templates filled in for their examples. Some short blocks stay only in their chapters, such as Chapter 6's `pipelines/AGENTS.md` override, Chapter 10's two triage workflows, and the Scenario snippets. Every workflow here passes actionlint.
+Four of these are document templates (A.1 to A.3 and A.5), and the chapters show the same templates filled in for their examples. A few short blocks appear only in their chapters (Chapter 6's `pipelines/AGENTS.md` override, Chapter 10's two triage workflows, the Scenario snippets). Every workflow here passes actionlint.
 
-A.6, A.7, A.8, A.9, and A.12 have also run against a test repository; A.7 ran with a stub model registry, and A.9 passed on both the BSD grep that ships with macOS and GNU grep on Ubuntu. A.4, A.13, and A.15 are illustrative policy formats to map onto your own tools. Change the package names, paths, and thresholds to fit your codebase, and test each gate on a branch that should fail before you rely on it. Pin each third-party action to a full commit SHA with the version in a comment, as the pnpm steps do (Chapter 10).
+A.6 to A.9 and A.12 have also run against a test repository (A.7 with a stub model registry, A.9 on both the BSD grep included in macOS and GNU grep on Ubuntu). A.4 and A.13 are illustrative policy formats to map onto your own tools, and so is A.15. Change the package names and paths to fit your codebase, and probably the thresholds too. Test each gate on a branch that should fail before you rely on it. Pin each third-party action to a full commit SHA with the version in a comment, as the pnpm steps do (Chapter 10).
 
 ## About the Author
 

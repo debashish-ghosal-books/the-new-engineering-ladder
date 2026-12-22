@@ -23,6 +23,21 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Runs before the size check, so an oversize PR still gets the label.
+      - name: Label high-blast-radius changes
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          CHANGED_FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD")
+          if echo "$CHANGED_FILES" | grep -E '^(migrations/|packages/auth-v2/|packages/api-schema/|packages/billing/)'; then
+            echo "::warning::High-blast-radius files changed. CODEOWNERS requires Staff or Security approval."
+            # On PRs from forks the token is read-only, so labeling is skipped.
+            gh pr edit "$PR_NUMBER" --add-label "high-blast-radius" \
+              || echo "::warning::Could not add the label (fork PR or missing label)."
+          fi
+
       - name: Enforce PR size (hard ceiling of 600 added lines)
         shell: bash
         env:
@@ -50,18 +65,4 @@ jobs:
           if [ "$ADDITIONS" -gt 600 ]; then
             echo "::error::PR adds $ADDITIONS lines (limit: 600). Split it, or have a Staff engineer add the 'approved-large-refactor' label."
             exit 1
-          fi
-
-      - name: Label high-blast-radius changes
-        env:
-          BASE_REF: ${{ github.base_ref }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          CHANGED_FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD")
-          if echo "$CHANGED_FILES" | grep -E '^(migrations/|packages/auth-v2/|packages/api-schema/|packages/billing/)'; then
-            echo "::warning::High-blast-radius files changed. CODEOWNERS requires Staff or Security approval."
-            # On PRs from forks the token is read-only, so labeling is skipped.
-            gh pr edit "$PR_NUMBER" --add-label "high-blast-radius" \
-              || echo "::warning::Could not add the label (fork PR or missing label)."
           fi
